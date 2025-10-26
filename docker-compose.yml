@@ -1,0 +1,46 @@
+version: "3.8" # Definimos verión de Docker Compose 
+
+services: # Listado de nonbres de servicios (contenedores) y sus definiciones 
+  db:
+    build: # Agregamos información para que las imagenes puedan ser construidas con el comando de 'docker compose build'
+      context: ./db # Se agrega el contexto de ese mismo build 
+    image: multi-sqlite-db:1.0 # Definimos el futuro nombre de la imagen con su respectivo tag.
+    container_name: multi_sqlite_db # El nombre del conteneder cuando se levante o corra
+    volumes: # Al ser una base de datos es pertinente referenciar un volumen por cuestiones de persistencia
+      - sqlite-data:/data
+    labels: # metadata  de contexto para el contenedor
+      maintainer: "Jhon Gonzalez <jhon@example.com>"
+      com.unir.service: "sqlite-db"
+
+  back: 
+    build:
+      context: ./back
+    image: multi-go-backend:1.0
+    container_name: multi_go_backend
+    depends_on: # Definimos el orden de inicio de los contenedores, y la terminación de uno antes que otro
+      db:
+        condition: service_started #Puede ser reemplazado por 'service_healthy', si el otro servicio implementa un healthcheck
+    environment: # Agregamos vairiable que el código fuente puede utilizar
+      - DB_PATH=/data/app.db
+      - PORT=8080
+    volumes: # Al ser un sqlite necesidamos a acceder a los archivos que funcionan comos servicio de base de datos
+      - sqlite-data:/data:rw
+    ports: # Mapeamos el puerto interno, con el de nuestro host-anfitrion
+      - "8080:8080"
+    labels:
+      com.unir.service: "go-backend"
+
+  front:
+    build:
+      context: ./front
+    image: multi-nginx-front:1.0
+    container_name: multi_frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - back
+    labels:
+      com.unir.service: "nginx-frontend"
+
+volumes: # Definimos un vpolumen que Docker gestionara y almacenara aleatoriamente en el host
+  sqlite-data:

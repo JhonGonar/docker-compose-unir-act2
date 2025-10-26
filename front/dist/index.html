@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Multi Container App — Front</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <!-- Alpine.js desde CDN (no necesita build) -->
+  <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <main x-data="app()" class="container">
+    <h1>Items (SQLite + Go)</h1>
+
+    <form @submit.prevent="createItem">
+      <input x-model="newText" placeholder="Nuevo item" required />
+      <button type="submit">Crear</button>
+    </form>
+
+    <template x-if="loading">
+      <p>Cargando…</p>
+    </template>
+
+    <ul>
+      <template x-for="item in items" :key="item.id">
+        <li>
+          <span x-text="item.text"></span>
+          <button @click="deleteItem(item.id)">Eliminar</button>
+        </li>
+      </template>
+    </ul>
+  </main>
+</body>
+</html>
